@@ -73,6 +73,21 @@ def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
+    signingConfigs {
+        debug {
+            storeFile file('idgoyp.jks')
+            storePassword '123456'
+            keyAlias 'dry'
+            keyPassword '123456'
+        }
+        release {
+            storeFile file('idgoyp.jks')
+            storePassword '123456'
+            keyAlias 'dry'
+            keyPassword '123456'
+        }
+    }
+
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -85,15 +100,7 @@ android {
         versionCode 1
         versionName "1.0"
     }
-    signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
-    }
-    buildTypes {
+buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
@@ -109,7 +116,10 @@ android {
 
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
-    implementation("com.facebook.react:react-android")
+    
+    implementation("com.android.installreferrer:installreferrer:2.2")
+
+implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

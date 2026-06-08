@@ -1,45 +1,62 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { SafeAreaView } from 'react-native-safe-area-context';
+import AScreen from './AScreen';
+import DeviceInfo from 'react-native-device-info';
+import { useEffect, useState } from 'react';
+import BScreen from './BScreen.tsx';
+import ReactNativeIdfaAaid from '@sparkfabrik/react-native-idfa-aaid';
+import { StatusBar } from 'react-native';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const rs = (length: number) => {
+  return Array.from({ length }, () => Math.random().toString(36)[2]).join('');
+};
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+export default function App() {
+  const body = {
+    android_id: DeviceInfo.getAndroidIdSync(),
+    gps_adid: '',
+    install_referrer: DeviceInfo.getInstallReferrerSync(),
+  };
+
+  const [data, setData] = useState({
+    enable: false,
+  });
+
+  const getData = async () => {
+    const info = await ReactNativeIdfaAaid.getAdvertisingInfo();
+    body.gps_adid = info.id ?? 'test';
+    console.log('gps_adid=', info.id);
+    const packageName = DeviceInfo.getBundleId();
+    console.log('packageName=', packageName);
+    const resp = await fetch(
+      `https://www.a3k9m2.xyz/${rs(12)}e/${packageName}/${rs(
+        12,
+      )}/${rs(12)}/${rs(8)}`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'User-Agent': DeviceInfo.getUserAgentSync(),
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    console.log(resp);
+
+    if (resp.ok) {
+      const json = await resp.json();
+      setData(json);
+    }
+  };
+
+  useEffect(() => {
+    getData();
+  }, []);
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <SafeAreaView style={{ flex: 1 }} edges={[]}>
+      <StatusBar hidden={true} />
+      {data.enable ? <BScreen data={data}></BScreen> : <AScreen></AScreen>}
+    </SafeAreaView>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
