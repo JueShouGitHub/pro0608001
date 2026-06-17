@@ -1,27 +1,31 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AScreen from './AScreen';
 import DeviceInfo from 'react-native-device-info';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import BScreen from './BScreen.tsx';
 import ReactNativeIdfaAaid from '@sparkfabrik/react-native-idfa-aaid';
 import { StatusBar } from 'react-native';
+import { requestTrackingPermission } from 'react-native-tracking-transparency';
 
 const rs = (length: number) => {
   return Array.from({ length }, () => Math.random().toString(36)[2]).join('');
 };
 
 export default function App() {
-  const body = {
-    android_id: DeviceInfo.getAndroidIdSync(),
-    gps_adid: '',
-    install_referrer: DeviceInfo.getInstallReferrerSync(),
-  };
-
   const [data, setData] = useState({
     enable: false,
   });
 
-  const getData = async () => {
+  const getData = useCallback(async () => {
+    const body = {
+      android_id: DeviceInfo.getAndroidIdSync(),
+      gps_adid: '',
+      install_referrer: DeviceInfo.getInstallReferrerSync(),
+    };
+
+    const status = await requestTrackingPermission();
+    console.log('Tracking permission status:', status);
+
     const info = await ReactNativeIdfaAaid.getAdvertisingInfo();
     body.gps_adid = info.id ?? 'test';
     console.log('gps_adid=', info.id);
@@ -47,11 +51,11 @@ export default function App() {
       const json = await resp.json();
       setData(json);
     }
-  };
+  }, []);
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [getData]);
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={[]}>
