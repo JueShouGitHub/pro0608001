@@ -1,10 +1,9 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
 import AScreen from './AScreen';
 import DeviceInfo from 'react-native-device-info';
 import { useEffect, useState, useCallback } from 'react';
 import BScreen from './BScreen.tsx';
 import ReactNativeIdfaAaid from '@sparkfabrik/react-native-idfa-aaid';
-import { StatusBar } from 'react-native';
+import { View } from 'react-native';
 import { requestTrackingPermission } from 'react-native-tracking-transparency';
 
 const rs = (length: number) => {
@@ -58,9 +57,8 @@ export default function App() {
   }, [getData]);
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={[]}>
-      <StatusBar hidden={true} />
+    <View style={{ flex: 1 }} >
       {data.enable ? <BScreen data={data}></BScreen> : <AScreen></AScreen>}
-    </SafeAreaView>
+    </View>
   );
 }

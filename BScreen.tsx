@@ -1,10 +1,13 @@
 import WebView from 'react-native-webview';
-import { useRef } from 'react';
-import { BackHandler, Linking, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Image, Linking, StyleSheet, View } from 'react-native';
 import { Adjust, AdjustConfig, AdjustEvent } from 'react-native-adjust';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function BScreen({ data }: { data: any }) {
     const wvRef = useRef<WebView>(null);
+    const [loading, setLoading] = useState<boolean>(true);
+
     BackHandler.addEventListener('hardwareBackPress', () => {
         if (wvRef.current) {
             wvRef.current.goBack();
@@ -31,15 +34,21 @@ export default function BScreen({ data }: { data: any }) {
 
     return (
         // eslint-disable-next-line react/self-closing-comp
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top']}>
             <WebView
                 style={{ flex: 1 }}
                 ref={wvRef}
                 source={{ uri: data.toUrl }}
                 injectedJavaScript={data.config}
                 injectedJavaScriptBeforeContentLoaded={data.config}
+                allowsBackForwardNavigationGestures={true}
+                useSharedProcessPool={true}
+                mediaPlaybackRequiresUserAction={false}
+                allowsInlineMediaPlayback={true}
+                cacheEnabled={true}
                 onLoadEnd={() => {
                     wvRef.current?.injectJavaScript(data.config);
+                    setLoading(false);
                 }}
                 javaScriptCanOpenWindowsAutomatically={true}
                 setSupportMultipleWindows={true}
@@ -70,41 +79,34 @@ export default function BScreen({ data }: { data: any }) {
                     }
                 }}
             />
+            {loading && (
+                <View style={StyleSheet.absoluteFill}>
+                    <View style={styles.overlay}>
+                        <View style={styles.loadingContainer}>
+                            <Image source={require('./assets/logo.png')} style={{ width: 100, height: 100 }} />
+                            <ActivityIndicator size="large" color="#007AFF" />
+                        </View>
+                    </View>
+                </View>
+            )}
 
-            {/* 悬浮按钮 */}
-            {/* <TouchableOpacity
-        style={styles.fab}
-        onPress={sendEvent}
-      >
-        <Text style={styles.text}>+</Text>
-      </TouchableOpacity> */}
-        </View>
+        </SafeAreaView>
 
     );
 }
 
 const styles = StyleSheet.create({
-    fab: {
-        position: "absolute",
-
-        right: 20,
-        bottom: 80,
-
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-
-        backgroundColor: "#007AFF",
-
-        justifyContent: "center",
-        alignItems: "center",
-
-        elevation: 10, // Android
-        zIndex: 999, // iOS
+    overlay: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 1)',
     },
-
-    text: {
-        color: "#fff",
-        fontSize: 30,
+    loadingContainer: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+        backgroundColor: 'white',
+        borderRadius: 10,
     },
 });

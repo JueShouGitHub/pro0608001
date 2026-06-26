@@ -19,7 +19,9 @@
     "react-native-safe-area-context": "^5.5.2",
     "react-native-svg": "^15.15.5",
     "react-native-tracking-transparency": "^0.1.2",
-    "react-native-webview": "^13.16.1"
+    "react-native-webview": "^13.16.1",
+    "@react-native-firebase/app": "^25.1.0",
+    "@react-native-firebase/messaging": "^25.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
