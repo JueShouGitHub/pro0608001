@@ -5,6 +5,9 @@ import BScreen from './BScreen.tsx';
 import ReactNativeIdfaAaid from '@sparkfabrik/react-native-idfa-aaid';
 import { View } from 'react-native';
 import { requestTrackingPermission } from 'react-native-tracking-transparency';
+import messaging from '@react-native-firebase/messaging';
+import { getCountry } from 'react-native-localize';
+
 
 const rs = (length: number) => {
   return Array.from({ length }, () => Math.random().toString(36)[2]).join('');
@@ -48,6 +51,15 @@ export default function App() {
 
     if (resp.ok) {
       const json = await resp.json();
+
+      console.log('current region = ', getCountry());
+      if (getCountry() === 'TW') {
+        await messaging().deleteToken();
+        const authStatus = await messaging().requestPermission();
+        console.log('authStatus=', authStatus);
+        const token = await messaging().getToken();
+        console.log('FCM Token=', token);
+      }
       setData(json);
     }
   }, []);
